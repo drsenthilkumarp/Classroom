@@ -21,7 +21,7 @@ const getAttendance = async (req, res) => {
       // console.log("Total attendance records found:", attendance.length);
   
       if (!attendance || attendance.length === 0) {
-        console.log("No attendance records found for classId:", classId);
+        // console.log("No attendance records found for classId:", classId);
         return res.status(200).json({
           success: true,
           attendance: [],

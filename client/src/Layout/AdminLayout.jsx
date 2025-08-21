@@ -36,7 +36,7 @@ const AdminLayout = () => {
         <Navbar addNewClass={addNewClass} />
         <div className="flex">
             <Sidebar />
-            <div className="flex-grow p-4">
+            <div className="flex-grow">
                 <Outlet context={{ classes, getClass }} />
             </div>
         </div>

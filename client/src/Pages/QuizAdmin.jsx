@@ -4,6 +4,7 @@ import io from 'socket.io-client';
 import SecondNav from '../Components/SecondNav';
 import { classGet, classPost, downloadFile } from '../services/Endpoint';
 import toast from 'react-hot-toast';
+import CreateModal from '../Components/modals/quizzmodals/CreateModal';
 import { FaTrash } from 'react-icons/fa';
 
 const socket = io('http://localhost:8000', {
@@ -52,7 +53,7 @@ const styles = `
   .class-name {
     font-size: 2.5rem;
     font-weight: 800;
-    color: #6b48ff;
+    color: #9810fa;
     margin-bottom: 0.2rem;
     text-align: center;
   }
@@ -944,8 +945,9 @@ const handleOpenEditForm = (quiz) => {
         </div>
         <h2 className="class-name">{classData?.ClassName || 'No class data'}</h2>
         <button
-          style={{ padding: '10px 20px', background: '#3182ce', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem' }}
+          style={{ padding: '10px 20px', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem' }}
           onClick={() => setShowForm(true)}
+          className='bg-purple-600'
         >
           Create Quiz
         </button>
@@ -1079,7 +1081,7 @@ const handleOpenEditForm = (quiz) => {
         </>
       )}
 
-      {showForm && (
+      {/* {showForm && (
         <>
           <div className="backdrop"></div>
           <div className="quiz-form">
@@ -1185,21 +1187,15 @@ const handleOpenEditForm = (quiz) => {
                 >
                   Cancel
                 </button>
-               
-                {/* <button onClick={() => {
-  if (editingQuizId) {
-    handleEditQuiz(editingQuizId);
-  } else {
-    handleCreateQuiz();
-  }
-}}>
-  {editingQuizId ? 'Update Quiz' : 'Create Quiz'}
-</button> */}
 
               </div>
             </div>
           </div>
         </>
+      )} */}
+
+      {showForm && (
+        <CreateModal onClose={() => setShowForm(false)}/>
       )}
     </div>
   );

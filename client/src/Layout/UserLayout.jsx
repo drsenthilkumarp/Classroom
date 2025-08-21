@@ -10,7 +10,7 @@ const UserLayout = () => {
       <Navbar />
         <div className="flex">
             <Sidebar />
-            <div className="flex-grow p-4">
+            <div className="flex-grow">
                 <Outlet />
             </div>
         </div>
