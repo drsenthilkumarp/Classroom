@@ -1,6 +1,8 @@
 import React, { useState, useRef } from "react";
 import Inputbox from "../../input/Inputbox";
 import Preview from "../../quizz/Preview";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import Button from "../../button/button";
 
 const WarningModal = ({ onCancel, onConfirm }) => {
   return (
@@ -36,26 +38,42 @@ const WarningModal = ({ onCancel, onConfirm }) => {
   );
 };
 
-const CreateModal = ({ onClose }) => {
-  const [quizTitle, setQuizTitle] = useState("");
-  const [difficulty, setDifficulty] = useState("");
-  const [errors, setErrors] = useState({});
+const CreateModal = ({
+  onClose,
+  handleSaveQuiz,
+  isSaved,
+  questions,
+  setQuestions,
+  quizTitle,
+  difficulty,
+  setQuizTitle,
+  setDifficulty,
+  errors,
+  setErrors,
+  isLoading,
+}) => {
+  const userid = localStorage.getItem("id");
+
   const fileInputRefs = useRef([]);
   const [showPreview, setPreview] = useState(false);
-  const [questions, setQuestions] = useState([
-    {
-      text: "",
-      options: ["", "", "", ""],
-      correctAnswer: null,
-      image: null,
-    },
-  ]);
-  const [isSaved, setIsSaved] = useState(false);
+  const [warning, setWarning] = useState("");
   const [showWarning, setShowWarning] = useState(false);
 
   const handleQuestionChange = (index, value) => {
     const updated = [...questions];
     updated[index].text = value;
+    setQuestions(updated);
+  };
+
+  const handleMarksChange = (qIndex, value) => {
+    const updated = [...questions];
+    updated[qIndex].marks = value === "" ? "" : Number(value); // allow empty string for validation
+    setQuestions(updated);
+  };
+
+  const handleTimelimitChange = (qIndex, value) => {
+    const updated = [...questions];
+    updated[qIndex].timelimit = value === "" ? "" : Number(value); // allow empty string for validation
     setQuestions(updated);
   };
 
@@ -65,9 +83,9 @@ const CreateModal = ({ onClose }) => {
     setQuestions(updated);
   };
 
-  const handleCorrectAnswer = (qIndex, optIndex) => {
+  const handleCorrectAnswer = (qIndex, value) => {
     const updated = [...questions];
-    updated[qIndex].correctAnswer = optIndex;
+    updated[qIndex].correctAnswer = value;
     setQuestions(updated);
   };
 
@@ -112,40 +130,16 @@ const CreateModal = ({ onClose }) => {
   const handleAddQuestion = () => {
     setQuestions([
       ...questions,
-      { text: "", options: ["", "", "", ""], correctAnswer: null, image: null },
+      {
+        text: "",
+        options: ["", "", "", ""],
+        correctAnswer: null,
+        image: null,
+        marks: 1,
+        errors: { text: "", options: "", correctAnswer: "", marks: "" },
+        timelimit: 60,
+      },
     ]);
-  };
-
-  const handleSaveQuiz = () => {
-    let hasError = false;
-    const err = {};
-    if (quizTitle.trim() == "") {
-      err.quizTitle = "Quizz title is required";
-    }
-    if (difficulty.trim() == "") {
-      err.difficulty = "Choose the difficulty level";
-    }
-    setErrors(err);
-    const updated = questions.map((q) => {
-      if (!q.text || q.text.trim() === "") {
-        hasError = true;
-        return { ...q, error: "Please enter a question." };
-      }
-      if (q.correctAnswer === null) {
-        hasError = true;
-        return { ...q, error: "Please select a correct answer." };
-      }
-      return { ...q, error: null };
-    });
-
-    setQuestions(updated);
-
-    if (hasError) return; // ❌ Stop saving
-
-    console.log({ quizTitle, questions });
-    alert("Quiz saved! 🚀 Check console for data");
-    setIsSaved(true);
-    onClose();
   };
 
   // 🟣 Confirm before closing if not saved
@@ -238,7 +232,7 @@ const CreateModal = ({ onClose }) => {
                 className={`px-5 py-1 rounded-lg font-medium border transition-all
           ${
             difficulty === level
-              ? "bg-purple-600 text-white border-purple-600 shadow-md"
+              ? "bg-purple-600 text-white border-purple-600 shadow-md focus:border-purple-600"
               : "bg-gray-50 text-gray-700 border border-gray-300 hover:bg-gray-100"
           }`}
               >
@@ -261,17 +255,17 @@ const CreateModal = ({ onClose }) => {
             className="border border-gray-200 rounded-xl p-5 mb-6 shadow-sm bg-gray-50"
           >
             <div className="flex justify-between">
-                <h3 className="text-xl font-semibold text-gray-800 mb-4">
-                  Question {qIndex + 1}
-                </h3>
-                {qIndex !== 0 && (
+              <h3 className="text-xl font-semibold text-gray-800 mb-4">
+                Question {qIndex + 1}
+              </h3>
+              {qIndex !== 0 && (
                 <button
-                    onClick={() => handleRemoveQuestion(qIndex)}
-                    className="text-red-600 hover:text-red-800 font-semibold"
-                    >
-                    Remove
+                  onClick={() => handleRemoveQuestion(qIndex)}
+                  className="text-red-600 hover:text-red-800 font-semibold"
+                >
+                  Remove
                 </button>
-                )}
+              )}
             </div>
 
             <Inputbox
@@ -281,7 +275,7 @@ const CreateModal = ({ onClose }) => {
               value={q.text}
               onChange={(e) => handleQuestionChange(qIndex, e.target.value)}
               required={true}
-              errorMessage={q.error}
+              errorMessage={q?.errors?.text}
             />
 
             {/* Remove button */}
@@ -331,8 +325,8 @@ const CreateModal = ({ onClose }) => {
                   <input
                     type="radio"
                     name={`correct-${qIndex}`}
-                    checked={q.correctAnswer === optIndex}
-                    onChange={() => handleCorrectAnswer(qIndex, optIndex)}
+                    checked={q.correctAnswer === optIndex + 1}
+                    onChange={() => handleCorrectAnswer(qIndex, optIndex + 1)}
                     className="text-purple-600 border-none outline-none focus:ring-purple-500 "
                   />
                   <input
@@ -358,19 +352,44 @@ const CreateModal = ({ onClose }) => {
               ))}
             </div>
 
-            {q.error === 'Please select a correct answer.' && (
-              <p className="mt-2 text-sm text-red-600 italic font-medium animate-fadeIn">
-                ⚠ {q.error}
+            {q.errors.options && (
+              <p className="text-red-500 font-semibold text-sm italic">
+                ⚠ {q.errors.options}
+              </p>
+            )}
+            {q.errors.correctAnswer && (
+              <p className="text-red-500 font-semibold text-sm italic">
+                ⚠ {q.errors.correctAnswer}
               </p>
             )}
 
             <button
               type="button"
               onClick={() => handleAddOption(qIndex)}
-              className="mt-3 px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg"
+              className="mt-3 mb-4 px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg"
             >
               + Add Option
             </button>
+            <div className="flex w-full justify-between gap-3">
+              <Inputbox
+                label={"Enter the marks"}
+                type="number"
+                placeholder={"Enter marks for this question"}
+                value={q.marks}
+                onChange={(e) => handleMarksChange(qIndex, e.target.value)}
+                required={true}
+                errorMessage={q.errors.marks}
+              />
+              <Inputbox
+                label={"Time limit (in seconds)"}
+                type="number"
+                placeholder={"Enter the timelimit for this question"}
+                value={q.timelimit}
+                onChange={(e) => handleTimelimitChange(qIndex, e.target.value)}
+                required={true}
+                errorMessage={q.errors.timelimit}
+              />
+            </div>
           </div>
         ))}
 
@@ -381,14 +400,32 @@ const CreateModal = ({ onClose }) => {
         >
           + Add Another Question
         </button>
-        <button
-          type="button"
-          onClick={handleSaveQuiz}
-          //   onClick={() => setPreview(true)}
-          className="w-full py-3 bg-purple-600 text-white font-semibold rounded-lg shadow hover:bg-purple-700 cursor-pointer transition"
-        >
-          Save Quiz
-        </button>
+
+        {warning === "All options are required for each question." && (
+          <p>{warning}</p>
+        )}
+        <div className="flex gap-2 justify-end">
+          <button
+            type="button"
+            onClick={() => setPreview(true)}
+            className="px-3 py-2 rounded-lg bg-gray-200 text-gray-700 font-medium hover:bg-gray-300 transition cursor-pointer"
+          >
+            Preview
+          </button>
+          <Button
+            onClick={handleSaveQuiz}
+            disabled={isLoading}
+          >
+            {isLoading && !isSaved ? (
+              <div className="flex items-center gap-2">
+                <AiOutlineLoading3Quarters className="animate-spin text-2xl text-white" />
+                <div>Save Quiz</div>
+              </div>
+            ) : (
+              "Save Quiz"
+            )}
+          </Button>
+        </div>
       </div>
       {/* Custom Warning Modal */}
       {showWarning && (

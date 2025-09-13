@@ -55,6 +55,7 @@ const Login = () => {
 
       if (data.success) {
         localStorage.setItem("token", data.token);
+        localStorage.setItem("id", data.user.id);
         localStorage.setItem("email", data.user.email); // ✅ Save email
 
         dispatch(SetUser({
@@ -86,7 +87,8 @@ const Login = () => {
       });
 
       if (res.data.success) {
-        localStorage.setItem("token", res.data.token);
+        localStorage.setItem("token", res.data?.token);
+        localStorage.setItem("id", res.data.user?.id);
         localStorage.setItem("email", res.data.user?.email); // ✅ Save email
 
         dispatch(SetUser({

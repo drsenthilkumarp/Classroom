@@ -66,6 +66,7 @@ const styles = `
     font-weight: 500;
     word-wrap: break-word;
     margin-bottom: 0.25rem;
+    color: "white";
   }
 
   .class-details {
@@ -698,9 +699,9 @@ const Home = () => {
                     }}
                   >
                     {/* <div className="class-initial">{initial}</div> */}
-                    <div className="class-name">{cls.ClassName}</div>
+                    <div className="class-name" style={{color: "white"}}>{cls.ClassName}</div>
                     <div className="class-details">
-                      {cls.semester} -Semester, {cls.year}
+                      {cls.semester} - Semester, {cls.year}
                     </div>
                     <div className="class-creator">Created By: {getUsernameFromEmail(cls.createdBy)}</div>
                     {user.role === 'admin' && (

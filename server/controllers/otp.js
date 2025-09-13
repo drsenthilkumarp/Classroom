@@ -4,6 +4,7 @@ import OTPModel from "../models/otp.js";
 const generateOTP=async(req,res)=>{
     try {
         const { otp,classId,hour } = req.body; 
+        console.log(req.body)
         if (!otp || !classId ||!hour) {
             return res.status(400).json({ 
                 success: false, 
@@ -29,6 +30,7 @@ const submitOTP = async (req, res) => {
     try {
  
       const { otp, user, classId } = req.body;
+      console.log(req.body)
       if (!otp || !user || !classId) {
         return res.status(400).json({
           success: false,

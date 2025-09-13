@@ -73,6 +73,7 @@ const Register = async (req, res) => {
       success: true,
       message: "User Registered successfully",
       user: {
+        id: NewUser._id,
         email: NewUser.email,
         role: NewUser.role
       },
@@ -143,6 +144,7 @@ const Login = async (req, res) => {
       success: true,
       message: "Login successful",
       user: { 
+        id: FindUser._id,
         email: FindUser.email,
         role: FindUser.role
       },
@@ -400,7 +402,7 @@ const googleLogin = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Google Login successful",
-      user: { email: user.email, role: user.role },
+      user: { id: user._id, email: user.email, role: user.role },
       token: jwtToken,
       redirectUrl,
     });
